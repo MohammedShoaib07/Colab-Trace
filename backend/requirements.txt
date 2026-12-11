@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+pydantic
+pydantic-settings
+httpx
+itsdangerous
+cryptography
+pandas
+numpy
+scikit-learn
+pytest
