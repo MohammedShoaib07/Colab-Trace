@@ -22,7 +22,22 @@ fernet = Fernet(S.FERNET_KEY.encode()) if S.FERNET_KEY else None
 GH = "https://api.github.com"
 
 def _cookie(resp, k, v, http_only=True):
-    resp.set_cookie(k, v, httponly=http_only, secure=S.COOKIE_SECURE, samesite="lax", max_age=SESSION_TTL)
+    resp.set_cookie(
+        k,
+        v,
+        httponly=http_only,
+        secure=S.COOKIE_SECURE,
+        samesite=S.COOKIE_SAMESITE,
+        max_age=SESSION_TTL,
+    )
+
+def _delete_cookie(resp, k, http_only=True):
+    resp.delete_cookie(
+        k,
+        httponly=http_only,
+        secure=S.COOKIE_SECURE,
+        samesite=S.COOKIE_SAMESITE,
+    )
 
 # ---------- auth ----------
 @app.get("/auth/github")
@@ -49,7 +64,7 @@ def gh_callback(code: str, state: str, request: Request, db: Session = Depends(g
     u.token_enc = fernet.encrypt(tok.encode()).decode() if fernet else None  # never returned by API
     db.add(u); db.commit()
     r = RedirectResponse(f"{S.FRONTEND_URL}/dashboard")
-    _cookie(r, "session", ser.dumps(u.id)); _cookie(r, "csrf", secrets.token_urlsafe(24), http_only=False); r.delete_cookie("oauth_state")
+    _cookie(r, "session", ser.dumps(u.id)); _cookie(r, "csrf", secrets.token_urlsafe(24), http_only=False); _delete_cookie(r, "oauth_state")
     return r
 
 def me(request: Request, db: Session = Depends(get_db)) -> m.User:
@@ -62,9 +77,13 @@ def me(request: Request, db: Session = Depends(get_db)) -> m.User:
 
 def pub(u): return {k: getattr(u, k) for k in ("id", "username", "name", "email", "avatar_url", "college", "department", "semester")}
 @app.get("/auth/me")
-def auth_me(u=Depends(me)): return pub(u)
+def auth_me(request: Request, u=Depends(me)):
+    return {**pub(u), "csrf": request.cookies.get("csrf")}
 @app.post("/auth/logout")
-def logout(r: Response, u=Depends(me)): r.delete_cookie("session"); r.delete_cookie("csrf"); return {"ok": True}
+def logout(r: Response, u=Depends(me)):
+    _delete_cookie(r, "session")
+    _delete_cookie(r, "csrf", http_only=False)
+    return {"ok": True}
 
 @app.post("/auth/demo")
 def demo_login(db: Session = Depends(get_db)):

@@ -26,6 +26,14 @@ export function getApiBaseUrl() {
   return API_BASE_URL
 }
 
+export function setCsrfToken(token) {
+  if (typeof token === "string" && token) {
+    apiClient.defaults.headers.common["X-CSRF-Token"] = token
+  } else {
+    delete apiClient.defaults.headers.common["X-CSRF-Token"]
+  }
+}
+
 export function normalizeApiError(error) {
   if (!error) {
     return { status: 0, message: "An unknown error occurred.", details: null }

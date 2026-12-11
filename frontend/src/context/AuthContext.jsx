@@ -1,6 +1,6 @@
 import * as React from "react"
 import { authApi } from "@/services/api/endpoints"
-import { setUnauthorizedHandler } from "@/services/api/client"
+import { setCsrfToken, setUnauthorizedHandler } from "@/services/api/client"
 import { useDemoMode } from "@/context/DemoModeContext"
 import { DEMO_USER } from "@/services/demoData"
 
@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
 
   const fetchSession = React.useCallback(async () => {
     if (isDemoMode) {
+      setCsrfToken(null)
       setUser(DEMO_USER)
       setAuthError(null)
       setLoading(false)
@@ -24,9 +25,12 @@ export function AuthProvider({ children }) {
     setAuthError(null)
     try {
       const me = await authApi.getMe()
-      setUser(me)
-      return me
+      const { csrf, ...userData } = me
+      setCsrfToken(csrf)
+      setUser(userData)
+      return userData
     } catch (err) {
+      setCsrfToken(null)
       setUser(null)
       if (!err?.isUnauthorized) {
         setAuthError(err?.message || "Unable to verify session.")
@@ -44,6 +48,7 @@ export function AuthProvider({ children }) {
   React.useEffect(() => {
     setUnauthorizedHandler(() => {
       if (!isDemoMode) {
+        setCsrfToken(null)
         setUser(null)
       }
     })
@@ -53,12 +58,14 @@ export function AuthProvider({ children }) {
   const logout = React.useCallback(async () => {
     if (isDemoMode) {
       disableDemoMode()
+      setCsrfToken(null)
       setUser(null)
       return
     }
     try {
       await authApi.logout()
     } finally {
+      setCsrfToken(null)
       setUser(null)
     }
   }, [isDemoMode, disableDemoMode])
