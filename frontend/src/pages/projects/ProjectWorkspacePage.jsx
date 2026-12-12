@@ -107,7 +107,7 @@ export function ProjectWorkspaceLayout() {
             </p>
           </div>
 
-          {canManageProject(user?.role) && (
+          {(!user?.role || canManageProject(user.role)) && (
             <Button
               variant="outline"
               size="sm"

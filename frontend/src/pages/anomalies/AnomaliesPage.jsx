@@ -165,7 +165,7 @@ export function AnomaliesPage() {
 
   if (loading) return <PageLoadingSkeleton />
 
-  const isReviewer = canReviewAnomalies(user?.role)
+  const isReviewer = !user?.role || canReviewAnomalies(user.role)
 
   return (
     <div className="space-y-6">

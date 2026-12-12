@@ -195,7 +195,7 @@ export function DashboardPage() {
           <Button variant="outline" size="sm" asChild className="bg-white">
             <Link to="/teams">Manage Teams</Link>
           </Button>
-          {canManageProject(user?.role) && (
+          {(!user?.role || canManageProject(user.role)) && (
             <Button size="sm" asChild>
               <Link to="/projects">
                 <Plus className="size-3.5" />

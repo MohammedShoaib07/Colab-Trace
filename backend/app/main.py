@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from cryptography.fernet import Fernet
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy.orm import Session
 from .config import S
 from .database import Base, engine, get_db
@@ -135,19 +135,59 @@ def members(tid: int, u=Depends(me), db: Session = Depends(get_db)):
     return [{**pub(x), "role": tm.role, "joined_at": tm.joined_at} for x, tm in rows]
 
 # ---------- projects ----------
-class ProjectIn(BaseModel): team_id: int; title: str; description: str = ""; tech_stack: str = ""; deadline: dt.datetime | None = None; status: str = "Planning"
+def _normalize_tech_stack_in(v):
+    if isinstance(v, list):
+        return ", ".join(str(item).strip() for item in v if str(item).strip())
+    return v
+
+
+def _split_tech_stack(v: str | None) -> list[str]:
+    if not v:
+        return []
+    return [item.strip() for item in v.split(",") if item.strip()]
+
+
+def _project_summary(p: m.Project) -> dict:
+    return dict(
+        id=p.id,
+        team_id=p.team_id,
+        title=p.title,
+        description=p.description,
+        tech_stack=_split_tech_stack(p.tech_stack),
+        status=p.status,
+        deadline=p.deadline,
+        start_date=p.start_date,
+    )
+
+
+class ProjectIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    team_id: int
+    title: str
+    description: str = ""
+    tech_stack: str | list[str] = ""
+    deadline: dt.datetime | None = None
+    status: str = "Planning"
+
+    @field_validator("tech_stack", mode="before")
+    @classmethod
+    def _coerce_tech_stack(cls, v):
+        return _normalize_tech_stack_in(v)
+
+
 @app.post("/projects", status_code=201)
 def create_project(b: ProjectIn, u=Depends(me), db: Session = Depends(get_db)):
     if role_in(db, b.team_id, u.id) != "leader": raise HTTPException(403, "Team leader only")
-    p = m.Project(**b.model_dump(), start_date=dt.datetime.utcnow()); db.add(p); db.commit(); return {"id": p.id}
+    p = m.Project(**b.model_dump(), start_date=dt.datetime.utcnow()); db.add(p); db.commit(); db.refresh(p)
+    return _project_summary(p)
 @app.get("/projects")
 def projects(u=Depends(me), db: Session = Depends(get_db)):
     ps = db.query(m.Project).join(m.TeamMember, m.TeamMember.team_id == m.Project.team_id).filter(m.TeamMember.user_id == u.id).all()
-    return [dict(id=p.id, team_id=p.team_id, title=p.title, status=p.status, deadline=p.deadline) for p in ps]
+    return [_project_summary(p) for p in ps]
 @app.get("/projects/{pid}")
 def project(pid: int, u=Depends(me), db: Session = Depends(get_db)):
     p, r = project_for(db, pid, u); repo = db.query(m.Repository).filter_by(project_id=pid).first()
-    return dict(id=p.id, team_id=p.team_id, title=p.title, description=p.description, tech_stack=p.tech_stack, status=p.status, deadline=p.deadline, role=r,
+    return dict(**_project_summary(p), role=r,
                 repository=repo and {c: getattr(repo, c) for c in ("id", "owner", "name", "description", "default_branch", "private", "sync_status", "last_synced", "last_error")})
 @app.delete("/projects/{pid}")
 def del_project(pid: int, u=Depends(me), db: Session = Depends(get_db)):
@@ -333,7 +373,18 @@ def team_detail(tid: int, u=Depends(me), db: Session = Depends(get_db)):
     return dict(id=t.id, name=t.name, description=t.description, category=t.category, role=r, invite_code=t.invite_code if r == "leader" else None, created_at=t.created_at)
 
 # ---------- project update ----------
-class ProjectUp(BaseModel): title: str | None = None; description: str | None = None; tech_stack: str | None = None; deadline: dt.datetime | None = None; status: str | None = None
+class ProjectUp(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    title: str | None = None
+    description: str | None = None
+    tech_stack: str | list[str] | None = None
+    deadline: dt.datetime | None = None
+    status: str | None = None
+
+    @field_validator("tech_stack", mode="before")
+    @classmethod
+    def _coerce_tech_stack(cls, v):
+        return _normalize_tech_stack_in(v)
 @app.put("/projects/{pid}")
 def update_project(pid: int, b: ProjectUp, u=Depends(me), db: Session = Depends(get_db)):
     p, _ = project_for(db, pid, u, leader=True)
@@ -371,7 +422,7 @@ def get_report(pid: int, u=Depends(me), db: Session = Depends(get_db)):
     tot = per.total.sum() if len(per) else 0
     return {
         "generated_at": dt.datetime.utcnow().isoformat(),
-        "project": {"id": p.id, "title": p.title, "description": p.description, "tech_stack": p.tech_stack, "status": p.status, "deadline": p.deadline and p.deadline.isoformat()},
+        "project": {"id": p.id, "title": p.title, "description": p.description, "tech_stack": _split_tech_stack(p.tech_stack), "status": p.status, "deadline": p.deadline and p.deadline.isoformat()},
         "team_members": [{**pub(x), "role": tm.role} for x, tm in members_rows],
         "repository": repo and {c: getattr(repo, c) for c in ("owner", "name", "default_branch", "private", "sync_status", "last_synced")},
         "activity_summary": [{"member": names.get(int(row.u)), "commits": int(row.commits), "prs": int(row.prs), "tasks_done": int(row.tasks_done), "workload_share": round(row.total / tot, 3) if tot else 0} for row in per.itertuples()],

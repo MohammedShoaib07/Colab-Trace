@@ -72,7 +72,7 @@ export function AppLayout() {
   const [globalQuery, setGlobalQuery] = React.useState("")
   const [unreadCount, setUnreadCount] = React.useState(0)
 
-  const userRole = normalizeRole(user?.role ?? "member")
+  const userRole = user?.role ? normalizeRole(user.role) : null
 
   const visibleNav = NAV_ITEMS
 
@@ -198,7 +198,7 @@ export function AppLayout() {
               @{user?.github_username || "github"}
             </p>
           </div>
-          <StatusBadge status={userRole} className="hidden sm:inline-flex" />
+          {userRole && <StatusBadge status={userRole} className="hidden sm:inline-flex" />}
         </div>
       </div>
     </div>
@@ -320,7 +320,7 @@ export function AppLayout() {
                     <div className="flex flex-col">
                       <span>{user?.full_name || "User"}</span>
                       <span className="text-[11px] font-normal text-neutral-500">
-                        {user?.email || `@${user?.github_username}`}
+                        {user?.email || (user?.github_username ? `@${user.github_username}` : "")}
                       </span>
                     </div>
                   </DropdownMenuLabel>

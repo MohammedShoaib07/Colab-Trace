@@ -142,7 +142,9 @@ export function TasksPage() {
       const matchesScope =
         scope === "all" ||
         t.assignee_id === user?.id ||
-        t.assignee_name?.toLowerCase() === user?.full_name?.toLowerCase()
+        t.assignee_name &&
+        user?.full_name &&
+        t.assignee_name.toLowerCase() === user.full_name.toLowerCase()
       const matchesSearch =
         !q ||
         t.title?.toLowerCase().includes(q) ||
@@ -305,8 +307,8 @@ export function TasksPage() {
 
   if (loading) return <PageLoadingSkeleton />
 
-  const allowEdit = canManageTasks(user?.role)
-  const allowDelete = canDeleteTask(user?.role)
+  const allowEdit = !user?.role || canManageTasks(user.role)
+  const allowDelete = !user?.role || canDeleteTask(user.role)
   const memberOptions = isDemoMode ? DEMO_TEAMS[0]?.members || [] : []
 
   return (

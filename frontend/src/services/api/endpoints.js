@@ -6,7 +6,17 @@ export const authApi = {
     return `${base}/auth/github`
   },
   handleCallback: (params) => apiClient.get("/auth/callback", { params }).then((r) => r.data),
-  getMe: () => apiClient.get("/auth/me").then((r) => r.data),
+  getMe: () =>
+    apiClient.get("/auth/me").then((r) => {
+      const data = r.data
+      apiClient.defaults.headers.common["X-CSRF-Token"] = data.csrf
+      return {
+        ...data,
+        full_name: data.name,
+        github_username: data.username,
+        academic_year: data.semester,
+      }
+    }),
   logout: () => apiClient.post("/auth/logout").then((r) => r.data),
   // Note: Profile update endpoint documented in FRONTEND_API_GAPS.md if backend exposes PUT /auth/me
   updateProfile: (payload) => apiClient.put("/auth/me", payload).then((r) => r.data),

@@ -19,7 +19,7 @@ export function ProtectedRoute({ children, requireOnboarding = false }) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
 
-  if (requireOnboarding && user && !user.onboarded && location.pathname !== "/onboarding") {
+  if (requireOnboarding && user && user.onboarded === false && location.pathname !== "/onboarding") {
     return <Navigate to="/onboarding" replace />
   }
 

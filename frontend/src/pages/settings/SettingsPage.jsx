@@ -87,9 +87,9 @@ export function SettingsPage() {
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <span className="text-xs text-neutral-500">
-                      @{user?.github_username || "github"}
+                      {user?.github_username ? `@${user.github_username}` : "—"}
                     </span>
-                    <StatusBadge status={user?.role} />
+                    {user?.role && <StatusBadge status={user.role} />}
                   </div>
                 </div>
               </div>

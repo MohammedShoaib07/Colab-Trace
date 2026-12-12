@@ -211,7 +211,7 @@ export function RepositoryPage() {
 
   if (loading) return <PageLoadingSkeleton />
 
-  const allowManageRepo = canSubmitRepository(user?.role)
+  const allowManageRepo = !user?.role || canSubmitRepository(user.role)
   const currentProject = projects.find((p) => String(p.id) === String(selectedProjectId))
 
   return (

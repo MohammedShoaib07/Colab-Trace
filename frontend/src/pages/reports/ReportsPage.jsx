@@ -175,7 +175,7 @@ export function ReportsPage() {
 
   if (loading) return <PageLoadingSkeleton />
 
-  const allowGenerate = canGenerateReports(user?.role)
+  const allowGenerate = !user?.role || canGenerateReports(user.role)
 
   return (
     <div className="space-y-6">
