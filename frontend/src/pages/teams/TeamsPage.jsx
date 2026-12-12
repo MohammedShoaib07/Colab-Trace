@@ -120,7 +120,7 @@ export function TeamsPage() {
           description: form.description.trim(),
           category: form.category,
           role: "leader",
-          invite_code: res.invite_code || res.invitation_code,
+          invite_code: res.invite_code ?? res.invitation_code,
         }
         setTeams((prev) => [createdTeamData, ...prev])
       }
@@ -141,7 +141,7 @@ export function TeamsPage() {
   }
 
   const handleCopyCreatedCode = () => {
-    const code = createdTeam?.invite_code || createdTeam?.invitation_code
+    const code = createdTeam?.invite_code ?? createdTeam?.invitation_code
     if (!code) return
     navigator.clipboard.writeText(code)
     setCopied(true)
@@ -152,7 +152,7 @@ export function TeamsPage() {
     e.preventDefault()
     const trimmed = inviteCode.trim()
     if (!trimmed) {
-      setJoinError("Please enter a join code.")
+      setJoinError("Please enter an invitation code.")
       return
     }
     setJoinError("")
@@ -162,17 +162,20 @@ export function TeamsPage() {
         toast({
           variant: "success",
           title: "Joined team (Demo)",
-          description: `Applied join code ${trimmed}.`,
+          description: `Applied invitation code ${trimmed}.`,
         })
       } else {
-        await teamsApi.join({ invite_code: trimmed })
-        toast({ variant: "success", title: "Successfully joined team" })
+        const joined = await teamsApi.join({ invite_code: trimmed })
+        toast({
+          variant: "success",
+          title: joined?.name ? `Joined ${joined.name}` : "Successfully joined team",
+        })
         await loadTeams()
       }
       setInviteCode("")
       setJoinOpen(false)
     } catch (err) {
-      const msg = err?.message || "Invalid join code. Please check the code and try again."
+      const msg = err?.message || "Invalid invitation code"
       setJoinError(msg)
       toast({
         variant: "error",
@@ -346,7 +349,7 @@ export function TeamsPage() {
               Team Join Code
             </span>
             <p className="break-all font-mono text-2xl font-bold tracking-wider text-neutral-900">
-              {createdTeam?.invite_code || createdTeam?.invitation_code}
+              {createdTeam?.invite_code ?? createdTeam?.invitation_code}
             </p>
             <Button
               type="button"

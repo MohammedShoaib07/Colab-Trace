@@ -121,25 +121,57 @@ def project_for(db, pid, u, leader=False):
 
 # ---------- teams ----------
 class TeamIn(BaseModel): name: str; description: str = ""; category: str = ""
-class JoinIn(BaseModel): invite_code: str
+class JoinIn(BaseModel):
+    invite_code: str | None = None
+    invitation_code: str | None = None
 @app.post("/teams", status_code=201)
 def create_team(b: TeamIn, u=Depends(me), db: Session = Depends(get_db)):
     t = m.Team(**b.model_dump(), invite_code=secrets.token_hex(4)); db.add(t); db.flush()
     db.add(m.TeamMember(team_id=t.id, user_id=u.id, role="leader")); db.commit()
-    return {"id": t.id, "name": t.name, "invite_code": t.invite_code}
+    return {
+        "id": t.id,
+        "name": t.name,
+        "role": "leader",
+        "invite_code": t.invite_code,
+        "invitation_code": t.invite_code,
+    }
 @app.get("/teams")
 def teams(u=Depends(me), db: Session = Depends(get_db)):
     rows = db.query(m.Team, m.TeamMember.role).join(m.TeamMember).filter(m.TeamMember.user_id == u.id).all()
-    return [dict(id=t.id, name=t.name, description=t.description, role=r, invite_code=t.invite_code if r == "leader" else None) for t, r in rows]
+    return [
+        dict(
+            id=t.id,
+            name=t.name,
+            description=t.description,
+            role=r,
+            invite_code=t.invite_code if r == "leader" else None,
+            invitation_code=t.invite_code if r == "leader" else None,
+        )
+        for t, r in rows
+    ]
 @app.post("/teams/join")
 def join(b: JoinIn, u=Depends(me), db: Session = Depends(get_db)):
-    t = db.query(m.Team).filter(func.lower(m.Team.invite_code) == b.invite_code.strip().lower()).first()
-    if not t: raise HTTPException(404, "Invalid join code")
-    if not role_in(db, t.id, u.id):
+    raw_code = b.invite_code if b.invite_code is not None else b.invitation_code
+    code = (raw_code or "").strip().lower()
+    if not code:
+        raise HTTPException(422, "Invitation code is required")
+    t = db.query(m.Team).filter(func.lower(m.Team.invite_code) == code).first()
+    if not t:
+        raise HTTPException(404, "Invalid invitation code")
+    r = role_in(db, t.id, u.id)
+    if not r:
         db.add(m.TeamMember(team_id=t.id, user_id=u.id))
         notify(db, u.id, "team_joined", f"You joined team '{t.name}'", f"/teams/{t.id}")
         db.commit()
-    return {"id": t.id}
+        r = "member"
+    code_val = t.invite_code if r == "leader" else None
+    return {
+        "id": t.id,
+        "name": t.name,
+        "role": r,
+        "invite_code": code_val,
+        "invitation_code": code_val,
+    }
 @app.get("/teams/{tid}/members")
 def members(tid: int, u=Depends(me), db: Session = Depends(get_db)):
     if not role_in(db, tid, u.id): raise HTTPException(404, "Team not found")
@@ -444,7 +476,16 @@ def team_detail(tid: int, u=Depends(me), db: Session = Depends(get_db)):
     r = role_in(db, tid, u.id)
     if not r: raise HTTPException(404, "Team not found")
     t = db.get(m.Team, tid)
-    return dict(id=t.id, name=t.name, description=t.description, category=t.category, role=r, invite_code=t.invite_code if r == "leader" else None, created_at=t.created_at)
+    return dict(
+        id=t.id,
+        name=t.name,
+        description=t.description,
+        category=t.category,
+        role=r,
+        invite_code=t.invite_code if r == "leader" else None,
+        invitation_code=t.invite_code if r == "leader" else None,
+        created_at=t.created_at,
+    )
 
 # ---------- project update ----------
 class ProjectUp(BaseModel):

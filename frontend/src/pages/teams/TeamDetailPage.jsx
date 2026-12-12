@@ -68,7 +68,7 @@ export function TeamDetailPage() {
   }, [loadTeam])
 
   const isLeader = canManageTeam(team?.role)
-  const joinCode = team?.invite_code || team?.invitation_code
+  const joinCode = team?.invite_code ?? team?.invitation_code
 
   const handleCopyCode = () => {
     if (!joinCode) return
