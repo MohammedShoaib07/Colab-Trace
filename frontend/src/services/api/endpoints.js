@@ -27,8 +27,6 @@ export const teamsApi = {
   list: (params) => apiClient.get("/teams", { params }).then((r) => r.data),
   get: (teamId) => apiClient.get(`/teams/${teamId}`).then((r) => r.data),
   join: (payload) => apiClient.post("/teams/join", payload).then((r) => r.data),
-  invite: (teamId, payload) =>
-    apiClient.post(`/teams/${teamId}/invite`, payload).then((r) => r.data),
   getMembers: (teamId) => apiClient.get(`/teams/${teamId}/members`).then((r) => r.data),
 }
 

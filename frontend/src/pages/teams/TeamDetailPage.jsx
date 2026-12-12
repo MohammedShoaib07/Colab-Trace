@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useParams } from "react-router-dom"
-import { Copy, Mail, FolderKanban, Users, ArrowLeft } from "lucide-react"
+import { Copy, Check, FolderKanban, Users, ArrowLeft } from "lucide-react"
 import { useDemoMode } from "@/context/DemoModeContext"
 import { useToast } from "@/context/ToastContext"
 import { teamsApi, projectsApi } from "@/services/api/endpoints"
@@ -10,8 +10,6 @@ import { canManageTeam } from "@/utils/permissions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   Table,
@@ -36,8 +34,7 @@ export function TeamDetailPage() {
   const [projects, setProjects] = React.useState([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
-  const [inviteEmail, setInviteEmail] = React.useState("")
-  const [inviting, setInviting] = React.useState(false)
+  const [copied, setCopied] = React.useState(false)
 
   const loadTeam = React.useCallback(async () => {
     setLoading(true)
@@ -71,36 +68,14 @@ export function TeamDetailPage() {
   }, [loadTeam])
 
   const isLeader = canManageTeam(team?.role)
+  const joinCode = team?.invite_code || team?.invitation_code
 
   const handleCopyCode = () => {
-    if (!team?.invitation_code) return
-    navigator.clipboard.writeText(team.invitation_code)
-    toast({ variant: "success", title: "Invitation code copied" })
-  }
-
-  const handleInvite = async (e) => {
-    e.preventDefault()
-    if (!inviteEmail.trim()) return
-    setInviting(true)
-    try {
-      if (!isDemoMode) {
-        await teamsApi.invite(id, { email: inviteEmail.trim() })
-      }
-      toast({
-        variant: "success",
-        title: "Invitation sent",
-        description: `Invited ${inviteEmail.trim()} to ${team?.name}.`,
-      })
-      setInviteEmail("")
-    } catch (err) {
-      toast({
-        variant: "error",
-        title: "Invitation failed",
-        description: err?.message,
-      })
-    } finally {
-      setInviting(false)
-    }
+    if (!joinCode) return
+    navigator.clipboard.writeText(joinCode)
+    setCopied(true)
+    toast({ variant: "success", title: "Join code copied" })
+    setTimeout(() => setCopied(false), 2000)
   }
 
   if (loading) return <PageLoadingSkeleton />
@@ -134,10 +109,10 @@ export function TeamDetailPage() {
               {team.category || "Team"} • Leader: {team.leader_name || "—"}
             </p>
           </div>
-          {team.invitation_code && isLeader && (
+          {joinCode && isLeader && (
             <Button variant="outline" size="sm" className="w-full bg-white sm:w-auto" onClick={handleCopyCode}>
-              <Copy className="size-3.5" />
-              Code: {team.invitation_code}
+              {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+              {copied ? "Copied" : `Code: ${joinCode}`}
             </Button>
           )}
         </div>
@@ -313,46 +288,31 @@ export function TeamDetailPage() {
         <TabsContent value="settings">
           <Card>
             <CardHeader>
-              <CardTitle>Team Invitations & Settings</CardTitle>
+              <CardTitle>Team Join Code & Settings</CardTitle>
               <CardDescription>
                 {isLeader
-                  ? "Invite teammates by email or share your team invitation code."
-                  : "Only the Team Leader can invite members or modify team settings."}
+                  ? "Share this code with your teammates so they can join."
+                  : "Only the Team Leader can view the join code or modify team settings."}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              {team.invitation_code && (
-                <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 p-3.5">
-                  <div>
-                    <p className="text-xs font-medium text-neutral-900">Invitation Code</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-neutral-800">
-                      {team.invitation_code}
+              {isLeader && joinCode ? (
+                <div className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-neutral-900">Team Join Code</p>
+                    <p className="mt-0.5 break-all font-mono text-base font-semibold text-neutral-800">
+                      {joinCode}
                     </p>
                   </div>
-                  <Button size="sm" variant="outline" className="bg-white" onClick={handleCopyCode}>
-                    <Copy className="size-3.5" />
-                    Copy
+                  <Button size="sm" variant="outline" className="w-full bg-white sm:w-auto" onClick={handleCopyCode}>
+                    {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                    {copied ? "Copied" : "Copy"}
                   </Button>
                 </div>
-              )}
-
-              {isLeader && (
-                <form onSubmit={handleInvite} className="space-y-3">
-                  <Label htmlFor="invite-email">Send Email Invitation</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="invite-email"
-                      type="email"
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="teammate@university.edu"
-                    />
-                    <Button type="submit" disabled={inviting}>
-                      <Mail className="size-3.5" />
-                      {inviting ? "Sending..." : "Invite"}
-                    </Button>
-                  </div>
-                </form>
+              ) : (
+                <p className="text-xs text-neutral-500">
+                  Contact your Team Leader if you need to share the team join code.
+                </p>
               )}
             </CardContent>
           </Card>

@@ -16,7 +16,7 @@ function DropdownMenuContent({ className, sideOffset = 4, ...props }) {
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[11rem] overflow-hidden rounded-lg border border-neutral-200 bg-white p-1 text-neutral-900 shadow-md",
+          "z-50 max-h-[80dvh] min-w-[11rem] max-w-[calc(100dvw-1.5rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-neutral-200 bg-white p-1 text-neutral-900 shadow-md",
           className
         )}
         {...props}

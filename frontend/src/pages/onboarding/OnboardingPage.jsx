@@ -121,10 +121,10 @@ export function OnboardingPage() {
         }
       } else if (teamOption === "join") {
         if (!isDemoMode) {
-          const joined = await teamsApi.join({ invitation_code: inviteCode.trim() })
+          const joined = await teamsApi.join({ invite_code: inviteCode.trim() })
           setCreatedTeam(joined)
         } else {
-          setCreatedTeam({ name: "Joined Sample Team", invitation_code: inviteCode.trim() })
+          setCreatedTeam({ name: "Joined Sample Team", invite_code: inviteCode.trim() })
         }
       }
       setStep(3)
@@ -399,11 +399,11 @@ export function OnboardingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-center">
-              {createdTeam?.invitation_code && (
+              {(createdTeam?.invite_code || createdTeam?.invitation_code) && (
                 <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs">
-                  <p className="text-neutral-500">Team Invitation Code</p>
+                  <p className="text-neutral-500">Team Join Code</p>
                   <p className="mt-1 font-mono text-sm font-semibold text-neutral-900">
-                    {createdTeam.invitation_code}
+                    {createdTeam.invite_code || createdTeam.invitation_code}
                   </p>
                 </div>
               )}

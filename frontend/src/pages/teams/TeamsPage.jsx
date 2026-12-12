@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { Users, Plus, UserPlus, ArrowRight, FolderKanban } from "lucide-react"
+import { Users, Plus, UserPlus, ArrowRight, FolderKanban, Copy, Check } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { useDemoMode } from "@/context/DemoModeContext"
 import { useToast } from "@/context/ToastContext"
@@ -44,6 +44,9 @@ export function TeamsPage() {
 
   const [createOpen, setCreateOpen] = React.useState(false)
   const [joinOpen, setJoinOpen] = React.useState(false)
+  const [createdTeam, setCreatedTeam] = React.useState(null)
+  const [copied, setCopied] = React.useState(false)
+  const [joinError, setJoinError] = React.useState("")
   const [submitting, setSubmitting] = React.useState(false)
 
   const [form, setForm] = React.useState({
@@ -91,8 +94,9 @@ export function TeamsPage() {
     if (!form.name.trim()) return
     setSubmitting(true)
     try {
+      let createdTeamData
       if (isDemoMode) {
-        const created = {
+        createdTeamData = {
           id: `team-${Date.now()}`,
           name: form.name.trim(),
           description: form.description.trim(),
@@ -100,21 +104,31 @@ export function TeamsPage() {
           leader_name: user?.full_name || "You",
           member_count: 1,
           project_count: 0,
-          invitation_code: `DEMO-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+          invite_code: Math.random().toString(16).slice(2, 10),
           members: [],
         }
-        setTeams((prev) => [created, ...prev])
+        setTeams((prev) => [createdTeamData, ...prev])
       } else {
-        const created = await teamsApi.create({
+        const res = await teamsApi.create({
           name: form.name.trim(),
           description: form.description.trim(),
           category: form.category,
         })
-        setTeams((prev) => [created, ...prev])
+        createdTeamData = {
+          id: res.id,
+          name: res.name || form.name.trim(),
+          description: form.description.trim(),
+          category: form.category,
+          role: "leader",
+          invite_code: res.invite_code || res.invitation_code,
+        }
+        setTeams((prev) => [createdTeamData, ...prev])
       }
       toast({ variant: "success", title: "Team created" })
       setForm({ name: "", description: "", category: "Academic Capstone" })
       setCreateOpen(false)
+      setCopied(false)
+      setCreatedTeam(createdTeamData)
     } catch (err) {
       toast({
         variant: "error",
@@ -126,29 +140,44 @@ export function TeamsPage() {
     }
   }
 
+  const handleCopyCreatedCode = () => {
+    const code = createdTeam?.invite_code || createdTeam?.invitation_code
+    if (!code) return
+    navigator.clipboard.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   const handleJoinTeam = async (e) => {
     e.preventDefault()
-    if (!inviteCode.trim()) return
+    const trimmed = inviteCode.trim()
+    if (!trimmed) {
+      setJoinError("Please enter a join code.")
+      return
+    }
+    setJoinError("")
     setSubmitting(true)
     try {
       if (isDemoMode) {
         toast({
           variant: "success",
           title: "Joined team (Demo)",
-          description: `Applied invitation code ${inviteCode.trim()}.`,
+          description: `Applied join code ${trimmed}.`,
         })
       } else {
-        await teamsApi.join({ invitation_code: inviteCode.trim() })
+        await teamsApi.join({ invite_code: trimmed })
         toast({ variant: "success", title: "Successfully joined team" })
         await loadTeams()
       }
       setInviteCode("")
       setJoinOpen(false)
     } catch (err) {
+      const msg = err?.message || "Invalid join code. Please check the code and try again."
+      setJoinError(msg)
       toast({
         variant: "error",
         title: "Unable to join team",
-        description: err?.message || "Verify the invitation code and try again.",
+        description: msg,
       })
     } finally {
       setSubmitting(false)
@@ -251,7 +280,7 @@ export function TeamsPage() {
           <DialogHeader>
             <DialogTitle>Create a New Team</DialogTitle>
             <DialogDescription>
-              You will be assigned as the Team Leader and receive an invitation code to share with members.
+              You will be assigned as the Team Leader and receive a unique join code to share with teammates.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateTeam} className="space-y-4">
@@ -303,25 +332,70 @@ export function TeamsPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Team Created Join Code Dialog */}
+      <Dialog open={Boolean(createdTeam)} onOpenChange={(open) => !open && setCreatedTeam(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Team Created: {createdTeam?.name}</DialogTitle>
+            <DialogDescription>
+              Share this code with your teammates so they can join.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-center">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+              Team Join Code
+            </span>
+            <p className="break-all font-mono text-2xl font-bold tracking-wider text-neutral-900">
+              {createdTeam?.invite_code || createdTeam?.invitation_code}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full bg-white sm:w-auto"
+              onClick={handleCopyCreatedCode}
+            >
+              {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+              {copied ? "Copied" : "Copy Code"}
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button type="button" className="w-full sm:w-auto" onClick={() => setCreatedTeam(null)}>
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Join Team Dialog */}
-      <Dialog open={joinOpen} onOpenChange={setJoinOpen}>
+      <Dialog
+        open={joinOpen}
+        onOpenChange={(open) => {
+          setJoinOpen(open)
+          if (!open) setJoinError("")
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Join an Existing Team</DialogTitle>
             <DialogDescription>
-              Enter the unique invitation code shared by your team leader.
+              Enter the unique join code shared by your team leader.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleJoinTeam} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="join-code">Invitation Code</Label>
+              <Label htmlFor="join-code">Join Code</Label>
               <Input
                 id="join-code"
                 required
                 value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value)}
-                placeholder="e.g. CAP-2026-84A"
+                onChange={(e) => {
+                  setInviteCode(e.target.value)
+                  if (joinError) setJoinError("")
+                }}
+                placeholder="e.g. a1b2c3d4"
               />
+              {joinError && <p className="text-xs text-red-600">{joinError}</p>}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setJoinOpen(false)}>

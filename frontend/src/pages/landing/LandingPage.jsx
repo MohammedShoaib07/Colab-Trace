@@ -36,7 +36,7 @@ const CORE_CAPABILITIES = [
     icon: Users,
     title: "Team Collaboration",
     description:
-      "Create teams, invite members via unique codes, and enforce role-based access across Team Leaders, Members, and Faculty Reviewers.",
+      "Create teams, share unique join codes, and enforce role-based access across Team Leaders, Members, and Faculty Reviewers.",
   },
   {
     icon: CheckSquare,

@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, field_validator
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from .config import S
 from .database import Base, engine, get_db
@@ -125,15 +126,15 @@ class JoinIn(BaseModel): invite_code: str
 def create_team(b: TeamIn, u=Depends(me), db: Session = Depends(get_db)):
     t = m.Team(**b.model_dump(), invite_code=secrets.token_hex(4)); db.add(t); db.flush()
     db.add(m.TeamMember(team_id=t.id, user_id=u.id, role="leader")); db.commit()
-    return {"id": t.id, "invite_code": t.invite_code}
+    return {"id": t.id, "name": t.name, "invite_code": t.invite_code}
 @app.get("/teams")
 def teams(u=Depends(me), db: Session = Depends(get_db)):
     rows = db.query(m.Team, m.TeamMember.role).join(m.TeamMember).filter(m.TeamMember.user_id == u.id).all()
     return [dict(id=t.id, name=t.name, description=t.description, role=r, invite_code=t.invite_code if r == "leader" else None) for t, r in rows]
 @app.post("/teams/join")
 def join(b: JoinIn, u=Depends(me), db: Session = Depends(get_db)):
-    t = db.query(m.Team).filter_by(invite_code=b.invite_code.strip()).first()
-    if not t: raise HTTPException(404, "Invalid invitation code")
+    t = db.query(m.Team).filter(func.lower(m.Team.invite_code) == b.invite_code.strip().lower()).first()
+    if not t: raise HTTPException(404, "Invalid join code")
     if not role_in(db, t.id, u.id):
         db.add(m.TeamMember(team_id=t.id, user_id=u.id))
         notify(db, u.id, "team_joined", f"You joined team '{t.name}'", f"/teams/{t.id}")

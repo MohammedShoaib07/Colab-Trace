@@ -191,12 +191,12 @@ export function DashboardPage() {
             Here is the current status of your projects, tasks, and collaboration activity.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" asChild className="bg-white">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <Button variant="outline" size="sm" asChild className="w-full bg-white sm:w-auto">
             <Link to="/teams">Manage Teams</Link>
           </Button>
           {(!user?.role || canManageProject(user.role)) && (
-            <Button size="sm" asChild>
+            <Button size="sm" asChild className="w-full sm:w-auto">
               <Link to="/projects">
                 <Plus className="size-3.5" />
                 New Project
@@ -270,7 +270,7 @@ export function DashboardPage() {
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* My Projects (2 cols) */}
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader className="flex flex-row items-start justify-between gap-2 sm:items-center">
             <div>
               <CardTitle>My Projects</CardTitle>
