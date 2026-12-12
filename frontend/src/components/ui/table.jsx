@@ -1,8 +1,14 @@
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }) {
+function Table({ className, "aria-label": ariaLabel = "Data table", ...props }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      tabIndex={0}
+      role="region"
+      aria-label={ariaLabel}
+      className="relative w-full max-w-full overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15"
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
@@ -50,7 +56,7 @@ function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle text-[11px] font-medium uppercase tracking-wider text-neutral-500 whitespace-nowrap",
+        "h-10 px-2.5 text-left align-middle text-[11px] font-medium uppercase tracking-wider text-neutral-500 whitespace-nowrap sm:px-3",
         className
       )}
       {...props}
@@ -62,7 +68,7 @@ function TableCell({ className, ...props }) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-3 py-3 align-middle text-sm text-neutral-800", className)}
+      className={cn("px-2.5 py-2.5 align-middle text-sm text-neutral-800 sm:px-3 sm:py-3", className)}
       {...props}
     />
   )

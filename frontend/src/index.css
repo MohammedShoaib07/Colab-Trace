@@ -120,11 +120,39 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(
+    button:not([data-compact="true"]),
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"],
+    nav a
+  ) {
+    min-block-size: 40px;
+  }
 }

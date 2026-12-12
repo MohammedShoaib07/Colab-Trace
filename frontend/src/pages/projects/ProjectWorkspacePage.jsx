@@ -111,7 +111,7 @@ export function ProjectWorkspaceLayout() {
             <Button
               variant="outline"
               size="sm"
-              className="bg-white text-red-600 hover:bg-red-50 hover:text-red-700"
+              className="w-full bg-white text-red-600 hover:bg-red-50 hover:text-red-700 sm:w-auto"
               onClick={() => setDeleteOpen(true)}
             >
               <Trash2 className="size-3.5" />
@@ -122,7 +122,7 @@ export function ProjectWorkspaceLayout() {
 
         <nav
           aria-label="Project workspace sections"
-          className="mt-5 flex gap-1 overflow-x-auto border-b border-neutral-200"
+          className="mt-5 flex gap-1 overflow-x-auto border-b border-neutral-200 pb-px"
         >
           {tabs.map((tab) => (
             <NavLink
@@ -131,7 +131,7 @@ export function ProjectWorkspaceLayout() {
               end={tab.end}
               className={({ isActive }) =>
                 cn(
-                  "border-b-2 px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors",
+                  "shrink-0 border-b-2 px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5",
                   isActive
                     ? "border-neutral-900 text-neutral-900"
                     : "border-transparent text-neutral-500 hover:text-neutral-900"

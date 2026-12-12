@@ -140,9 +140,9 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] px-4 py-10">
+    <div className="min-h-dvh bg-[#F7F7F7] px-4 py-6 sm:py-10">
       <div className="mx-auto max-w-xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between sm:mb-8">
           <Logo />
           <span className="text-xs text-neutral-500">Workspace Setup</span>
         </div>
@@ -153,10 +153,10 @@ export function OnboardingPage() {
             const isCompleted = step > s.id
             const isCurrent = step === s.id
             return (
-              <div key={s.id} className="flex flex-1 items-center">
-                <div className="flex items-center gap-2">
+              <div key={s.id} className="flex flex-1 items-center last:flex-none">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <div
-                    className={`flex size-7 items-center justify-center rounded-full border text-xs font-semibold ${
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
                       isCompleted
                         ? "border-neutral-900 bg-neutral-900 text-white"
                         : isCurrent
@@ -167,7 +167,7 @@ export function OnboardingPage() {
                     {isCompleted ? <Check className="size-3.5" /> : s.id}
                   </div>
                   <span
-                    className={`text-xs font-medium ${
+                    className={`text-[11px] font-medium whitespace-nowrap sm:text-xs ${
                       isCurrent || isCompleted ? "text-neutral-900" : "text-neutral-400"
                     }`}
                   >
@@ -175,7 +175,7 @@ export function OnboardingPage() {
                   </span>
                 </div>
                 {idx < STEPS.length - 1 && (
-                  <div className="mx-3 h-px flex-1 bg-neutral-200" />
+                  <div className="mx-1.5 h-px flex-1 bg-neutral-200 sm:mx-3" />
                 )}
               </div>
             )
@@ -371,12 +371,12 @@ export function OnboardingPage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-2">
-                <Button variant="outline" onClick={() => setStep(1)} disabled={submitting}>
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <Button variant="outline" className="w-full sm:w-auto" onClick={() => setStep(1)} disabled={submitting}>
                   <ArrowLeft className="size-4" />
                   Back
                 </Button>
-                <Button onClick={handleCompleteTeamSetup} disabled={submitting}>
+                <Button className="w-full sm:w-auto" onClick={handleCompleteTeamSetup} disabled={submitting}>
                   {submitting ? "Completing..." : "Finish Setup"}
                   <ArrowRight className="size-4" />
                 </Button>

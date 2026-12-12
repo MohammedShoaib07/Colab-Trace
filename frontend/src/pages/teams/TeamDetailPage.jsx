@@ -135,7 +135,7 @@ export function TeamDetailPage() {
             </p>
           </div>
           {team.invitation_code && isLeader && (
-            <Button variant="outline" size="sm" className="bg-white" onClick={handleCopyCode}>
+            <Button variant="outline" size="sm" className="w-full bg-white sm:w-auto" onClick={handleCopyCode}>
               <Copy className="size-3.5" />
               Code: {team.invitation_code}
             </Button>

@@ -271,7 +271,7 @@ export function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* My Projects (2 cols) */}
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 sm:items-center">
             <div>
               <CardTitle>My Projects</CardTitle>
               <CardDescription>Current workspaces, deadlines, and repository status.</CardDescription>
@@ -388,7 +388,7 @@ export function DashboardPage() {
       {/* Second Row: My Tasks + Recent Activity */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 sm:items-center">
             <div>
               <CardTitle>My Tasks</CardTitle>
               <CardDescription>Tasks requiring your attention across projects.</CardDescription>
@@ -452,7 +452,7 @@ export function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-start justify-between gap-2 sm:items-center">
             <div>
               <CardTitle>Recent Activity</CardTitle>
               <CardDescription>Recorded commits, pull requests, and task updates.</CardDescription>

@@ -8,7 +8,7 @@ export function ProtectedRoute({ children, requireOnboarding = false }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-white">
         <Logo />
         <p className="mt-3 text-xs text-neutral-500">Verifying your session...</p>
       </div>

@@ -166,12 +166,12 @@ export function TeamsPage() {
             Organize project teams, manage invitations, and collaborate across coursework or engineering groups.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" className="bg-white" onClick={() => setJoinOpen(true)}>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Button variant="outline" size="sm" className="flex-1 bg-white sm:flex-none" onClick={() => setJoinOpen(true)}>
             <UserPlus className="size-3.5" />
             Join Team
           </Button>
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button size="sm" className="flex-1 sm:flex-none" onClick={() => setCreateOpen(true)}>
             <Plus className="size-3.5" />
             Create Team
           </Button>

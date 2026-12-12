@@ -68,6 +68,7 @@ export function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false)
   const [globalQuery, setGlobalQuery] = React.useState("")
   const [unreadCount, setUnreadCount] = React.useState(0)
 
@@ -100,6 +101,7 @@ export function AppLayout() {
 
   React.useEffect(() => {
     setMobileOpen(false)
+    setMobileSearchOpen(false)
   }, [location.pathname])
 
   const breadcrumbs = React.useMemo(
@@ -110,6 +112,7 @@ export function AppLayout() {
   const handleGlobalSearch = (e) => {
     e.preventDefault()
     if (!globalQuery.trim()) return
+    setMobileSearchOpen(false)
     navigate(`/projects?q=${encodeURIComponent(globalQuery.trim())}`)
   }
 
@@ -202,12 +205,12 @@ export function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-neutral-900">
+    <div className="flex min-h-dvh flex-col bg-white text-neutral-900">
       <DemoBanner />
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-neutral-200 lg:block">
-          <div className="sticky top-0 h-screen">{sidebarContent}</div>
+          <div className="sticky top-0 h-dvh">{sidebarContent}</div>
         </aside>
 
         {/* Mobile Drawer */}
@@ -218,7 +221,7 @@ export function AppLayout() {
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 w-64 max-w-[80vw] border-r border-neutral-200 bg-white shadow-xl">
+            <aside className="relative z-10 h-dvh w-72 max-w-[85dvw] border-r border-neutral-200 bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl">
               {sidebarContent}
             </aside>
           </div>
@@ -226,18 +229,22 @@ export function AppLayout() {
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-neutral-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="lg:hidden"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
-              >
-                <Menu className="size-4" />
-              </Button>
-              <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-xs sm:flex">
+          <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
+            <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="lg:hidden"
+                  onClick={() => setMobileOpen(true)}
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="size-4" />
+                </Button>
+                <span className="truncate text-sm font-semibold text-neutral-900 sm:hidden">
+                  {breadcrumbs[breadcrumbs.length - 1]?.label || "CollabTrace"}
+                </span>
+                <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-xs sm:flex">
                 {breadcrumbs.map((crumb, idx) => (
                   <React.Fragment key={crumb.path}>
                     {idx > 0 && <ChevronRight className="size-3.5 text-neutral-400" />}
@@ -254,10 +261,20 @@ export function AppLayout() {
                   </React.Fragment>
                 ))}
               </nav>
-            </div>
+              </div>
 
-            <div className="flex items-center gap-2.5">
-              <form onSubmit={handleGlobalSearch} className="relative hidden md:block">
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="md:hidden"
+                  onClick={() => setMobileSearchOpen((prev) => !prev)}
+                  aria-label="Toggle project search"
+                  aria-expanded={mobileSearchOpen}
+                >
+                  <Search className="size-4" />
+                </Button>
+                <form onSubmit={handleGlobalSearch} className="relative hidden md:block">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-neutral-400" />
                 <input
                   type="search"
@@ -324,9 +341,29 @@ export function AppLayout() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+            </div>
+            {mobileSearchOpen && (
+              <form
+                onSubmit={handleGlobalSearch}
+                className="border-t border-neutral-100 px-3 py-2 md:hidden"
+              >
+                <div className="relative">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    type="search"
+                    value={globalQuery}
+                    onChange={(e) => setGlobalQuery(e.target.value)}
+                    placeholder="Search projects..."
+                    aria-label="Search projects"
+                    autoFocus
+                    className="h-9 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-8 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </form>
+            )}
           </header>
 
-          <main className="flex-1 bg-[#F7F7F7]/60 px-4 py-6 sm:px-6 lg:px-8">
+          <main className="flex-1 bg-[#F7F7F7]/60 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
             <div className="mx-auto max-w-7xl">
               <Outlet />
             </div>

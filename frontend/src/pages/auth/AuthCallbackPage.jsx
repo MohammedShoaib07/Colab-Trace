@@ -54,7 +54,7 @@ export function AuthCallbackPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F7F7] px-4">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F7F7F7] px-4">
         <div className="w-full max-w-md rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm">
           <AlertCircle className="mx-auto size-8 text-red-600" />
           <h1 className="mt-3 text-base font-semibold text-neutral-900">Sign-in failed</h1>
@@ -68,7 +68,7 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-white px-4">
       <Logo />
       <p className="mt-3 text-xs text-neutral-500">Completing GitHub authentication...</p>
     </div>

@@ -54,20 +54,20 @@ export function ChartCard({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3">
+      <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle>{title}</CardTitle>
           {description && <CardDescription className="mt-0.5">{description}</CardDescription>}
         </div>
         {period && (
-          <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-600 whitespace-nowrap">
+          <span className="self-start rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-600 whitespace-nowrap">
             {period}
           </span>
         )}
       </CardHeader>
       <CardContent>
         {hasData ? (
-          <div className="h-64 w-full">{children}</div>
+          <div className="h-56 w-full sm:h-64">{children}</div>
         ) : (
           <EmptyState
             icon={BarChart3}

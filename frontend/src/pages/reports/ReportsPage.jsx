@@ -191,7 +191,7 @@ export function ReportsPage() {
 
         {!routeProjectId && projects.length > 0 && (
           <Select value={String(selectedProjectId)} onValueChange={handleProjectChange}>
-            <SelectTrigger className="w-56 bg-white">
+            <SelectTrigger className="w-full bg-white sm:w-56">
               <SelectValue placeholder="Select project" />
             </SelectTrigger>
             <SelectContent>
@@ -216,7 +216,7 @@ export function ReportsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleGenerate} className="flex flex-wrap items-end gap-4">
+            <form onSubmit={handleGenerate} className="grid gap-4 sm:flex sm:flex-wrap sm:items-end">
               <div className="space-y-1.5">
                 <Label htmlFor="rep-start">Period Start</Label>
                 <Input
@@ -235,7 +235,7 @@ export function ReportsPage() {
                   onChange={(e) => setPeriodEnd(e.target.value)}
                 />
               </div>
-              <Button type="submit" disabled={generating}>
+              <Button type="submit" className="w-full sm:w-auto" disabled={generating}>
                 <Plus className="size-3.5" />
                 {generating ? "Generating..." : "Generate Report"}
               </Button>

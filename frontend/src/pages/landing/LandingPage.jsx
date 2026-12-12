@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Link } from "react-router-dom"
 import {
   ArrowRight,
@@ -10,6 +11,8 @@ import {
   FolderKanban,
   AlertCircle,
   Lock,
+  Menu,
+  X,
 } from "lucide-react"
 import { Logo } from "@/components/common/Logo"
 import { Button } from "@/components/ui/button"
@@ -100,11 +103,13 @@ const USE_CASES = [
 ]
 
 export function LandingPage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+
   return (
-    <div className="min-h-screen bg-white text-neutral-900">
+    <div className="min-h-dvh bg-white text-neutral-900">
       {/* 1. Navigation bar & 2. Logo */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <Link to="/" className="focus:outline-none">
             <Logo />
           </Link>
@@ -122,8 +127,8 @@ export function LandingPage() {
               Use Cases
             </a>
           </nav>
-          <div className="flex items-center gap-2.5">
-            <Button variant="ghost" size="sm" asChild>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
               <Link to="/login">Sign In</Link>
             </Button>
             <Button size="sm" asChild>
@@ -132,13 +137,65 @@ export function LandingPage() {
                 <ArrowRight className="size-3.5" />
               </Link>
             </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="md:hidden"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+            </Button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile landing navigation"
+            className="flex flex-col gap-1 border-t border-neutral-100 bg-white px-4 py-3 text-sm text-neutral-700 md:hidden"
+          >
+            <a
+              href="#features"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-md px-2 py-2 hover:bg-neutral-50"
+            >
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-md px-2 py-2 hover:bg-neutral-50"
+            >
+              How It Works
+            </a>
+            <a
+              href="#privacy"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-md px-2 py-2 hover:bg-neutral-50"
+            >
+              Privacy
+            </a>
+            <a
+              href="#use-cases"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-md px-2 py-2 hover:bg-neutral-50"
+            >
+              Use Cases
+            </a>
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-md px-2 py-2 font-medium text-neutral-900 hover:bg-neutral-50 sm:hidden"
+            >
+              Sign In
+            </Link>
+          </nav>
+        )}
       </header>
 
       <main>
         {/* 3. Product introduction, 4. Main headline, 5. Short description, 6 & 7 CTAs */}
-        <section className="border-b border-neutral-200 bg-neutral-50/50 py-16 sm:py-24">
+        <section className="border-b border-neutral-200 bg-neutral-50/50 py-12 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-3xl text-center">
               <Badge variant="outline" className="mb-4 bg-white px-3 py-1 text-xs text-neutral-600">
@@ -150,34 +207,34 @@ export function LandingPage() {
               <p className="mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
                 CollabTrace helps student teams, team leaders, and faculty organize collaborative projects, connect GitHub repositories, manage internal tasks, and review recorded collaboration patterns with transparent, evidence-based insights.
               </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Button size="lg" asChild>
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+                <Button size="lg" className="w-full sm:w-auto" asChild>
                   <Link to="/login">
                     Get Started
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" className="bg-white" asChild>
+                <Button size="lg" variant="outline" className="w-full bg-white sm:w-auto" asChild>
                   <a href="#preview">Explore Platform</a>
                 </Button>
               </div>
             </div>
 
             {/* 8. Product preview section */}
-            <div id="preview" className="mt-14">
+            <div id="preview" className="mt-10 sm:mt-14">
               <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-full bg-neutral-300" />
-                    <span className="size-2.5 rounded-full bg-neutral-300" />
-                    <span className="size-2.5 rounded-full bg-neutral-300" />
-                    <span className="ml-2 text-xs font-medium text-neutral-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
+                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
+                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
+                    <span className="ml-1 truncate text-xs font-medium text-neutral-500 sm:ml-2">
                       CollabTrace Workspace — Interface Preview
                     </span>
                   </div>
                   <span className="text-[11px] text-neutral-400">Sample Layout</span>
                 </div>
-                <div className="grid gap-4 p-6 md:grid-cols-3">
+                <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-3">
                   <Card className="shadow-none">
                     <CardHeader className="pb-2">
                       <CardDescription>Project Workspace</CardDescription>

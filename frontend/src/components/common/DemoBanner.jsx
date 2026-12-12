@@ -19,8 +19,9 @@ export function DemoBanner() {
         <Button
           size="xs"
           variant="outline"
+          data-compact="true"
           onClick={disableDemoMode}
-          className="h-6 border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+          className="h-7 shrink-0 border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
         >
           <X className="size-3" />
           Exit Demo Mode

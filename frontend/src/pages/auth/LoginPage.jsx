@@ -55,7 +55,7 @@ export function LoginPage() {
   const displayedError = urlError || localError || authError
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F7F7] px-4 py-8">
+    <div className="flex min-h-dvh flex-col bg-[#F7F7F7] px-4 py-6 sm:py-8">
       <div className="mx-auto w-full max-w-md">
         <Link
           to="/"

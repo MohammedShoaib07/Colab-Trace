@@ -195,7 +195,7 @@ export function ProjectsPage() {
           </p>
         </div>
         {allowCreate && (
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button size="sm" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
             <Plus className="size-3.5" />
             Create Project
           </Button>
@@ -205,7 +205,7 @@ export function ProjectsPage() {
       {error && <ErrorState message={error} onRetry={loadData} />}
 
       {/* Filter & View Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <SearchInput
             value={search}
@@ -214,7 +214,7 @@ export function ProjectsPage() {
             className="w-full sm:w-64"
           />
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-40 bg-white">
+            <SelectTrigger className="min-w-[8.5rem] flex-1 bg-white sm:w-40 sm:flex-none">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -226,7 +226,7 @@ export function ProjectsPage() {
             </SelectContent>
           </Select>
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-40 bg-white">
+            <SelectTrigger className="min-w-[8.5rem] flex-1 bg-white sm:w-40 sm:flex-none">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -237,7 +237,7 @@ export function ProjectsPage() {
           </Select>
         </div>
 
-        <div className="flex items-center rounded-lg border border-neutral-200 bg-white p-0.5">
+        <div className="flex items-center self-end rounded-lg border border-neutral-200 bg-white p-0.5 sm:self-auto">
           <Button
             size="icon-xs"
             variant={viewMode === "list" ? "secondary" : "ghost"}

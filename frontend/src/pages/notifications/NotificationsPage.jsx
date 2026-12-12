@@ -74,11 +74,11 @@ export function NotificationsPage() {
           </p>
         </div>
 
-        <div className="flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs">
+        <div className="flex w-full rounded-lg border border-neutral-200 bg-white p-0.5 text-xs sm:w-auto">
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`rounded-md px-3 py-1 font-medium cursor-pointer ${
+            className={`flex-1 rounded-md px-3 py-1.5 font-medium cursor-pointer sm:flex-none sm:py-1 ${
               filter === "all" ? "bg-neutral-900 text-white" : "text-neutral-600"
             }`}
           >
@@ -87,7 +87,7 @@ export function NotificationsPage() {
           <button
             type="button"
             onClick={() => setFilter("unread")}
-            className={`rounded-md px-3 py-1 font-medium cursor-pointer ${
+            className={`flex-1 rounded-md px-3 py-1.5 font-medium cursor-pointer sm:flex-none sm:py-1 ${
               filter === "unread" ? "bg-neutral-900 text-white" : "text-neutral-600"
             }`}
           >
@@ -119,7 +119,7 @@ export function NotificationsPage() {
                 }`}
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {!item.read && <Badge variant="default">New</Badge>}
                     <p className="text-sm font-medium text-neutral-900">{item.title}</p>
                     <span className="text-[11px] text-neutral-400">

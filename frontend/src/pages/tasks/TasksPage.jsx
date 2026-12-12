@@ -332,13 +332,13 @@ export function TasksPage() {
       {error && <ErrorState message={error} onRetry={loadTasks} />}
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="flex w-full rounded-lg border border-neutral-200 bg-white p-0.5 text-xs sm:w-auto">
             <button
               type="button"
               onClick={() => setScope("all")}
-              className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
+              className={`flex-1 rounded-md px-2.5 py-1.5 font-medium cursor-pointer sm:flex-none sm:py-1 ${
                 scope === "all" ? "bg-neutral-900 text-white" : "text-neutral-600"
               }`}
             >
@@ -347,7 +347,7 @@ export function TasksPage() {
             <button
               type="button"
               onClick={() => setScope("my")}
-              className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
+              className={`flex-1 rounded-md px-2.5 py-1.5 font-medium cursor-pointer sm:flex-none sm:py-1 ${
                 scope === "my" ? "bg-neutral-900 text-white" : "text-neutral-600"
               }`}
             >
@@ -359,11 +359,11 @@ export function TasksPage() {
             value={search}
             onChange={setSearch}
             placeholder="Search tasks..."
-            className="w-48 sm:w-56"
+            className="w-full sm:w-56"
           />
 
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-36 bg-white">
+            <SelectTrigger className="min-w-[8.5rem] flex-1 bg-white sm:w-36 sm:flex-none">
               <SelectValue placeholder="Priority" />
             </SelectTrigger>
             <SelectContent>
@@ -376,7 +376,7 @@ export function TasksPage() {
           </Select>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36 bg-white">
+            <SelectTrigger className="min-w-[8.5rem] flex-1 bg-white sm:w-36 sm:flex-none">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -389,7 +389,7 @@ export function TasksPage() {
           </Select>
         </div>
 
-        <div className="flex items-center rounded-lg border border-neutral-200 bg-white p-0.5">
+        <div className="flex items-center self-end rounded-lg border border-neutral-200 bg-white p-0.5 sm:self-auto">
           <Button
             size="icon-xs"
             variant={viewMode === "kanban" ? "secondary" : "ghost"}

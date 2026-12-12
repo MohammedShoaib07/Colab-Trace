@@ -156,10 +156,10 @@ export function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           {!routeProjectId && projects.length > 0 && (
             <Select value={String(selectedProjectId)} onValueChange={handleProjectChange}>
-              <SelectTrigger className="w-56 bg-white">
+              <SelectTrigger className="w-full bg-white sm:w-56">
                 <SelectValue placeholder="Select project" />
               </SelectTrigger>
               <SelectContent>
@@ -172,7 +172,7 @@ export function AnalyticsPage() {
             </Select>
           )}
           {selectedProjectId && (
-            <Button size="sm" onClick={handleRunAnalysis} disabled={analyzing}>
+            <Button size="sm" className="w-full sm:w-auto" onClick={handleRunAnalysis} disabled={analyzing}>
               <Play className="size-3.5" />
               {analyzing ? "Analyzing..." : "Run ML Analysis"}
             </Button>

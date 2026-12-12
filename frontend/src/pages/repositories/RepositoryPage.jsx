@@ -228,7 +228,7 @@ export function RepositoryPage() {
 
         {!routeProjectId && projects.length > 0 && (
           <Select value={String(selectedProjectId)} onValueChange={handleProjectChange}>
-            <SelectTrigger className="w-64 bg-white">
+            <SelectTrigger className="w-full bg-white sm:w-64">
               <SelectValue placeholder="Select project" />
             </SelectTrigger>
             <SelectContent>
@@ -323,9 +323,9 @@ export function RepositoryPage() {
           {/* Repository Summary Card */}
           <Card>
             <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-lg">
+                  <CardTitle className="break-all text-lg sm:break-normal">
                     {repo.owner}/{repo.name}
                   </CardTitle>
                   <StatusBadge status={repo.sync_status || "synced"} />
