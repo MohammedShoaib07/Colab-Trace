@@ -2,7 +2,7 @@ import re, secrets, logging, datetime as dt
 import httpx
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, field_validator
@@ -17,6 +17,17 @@ logging.basicConfig(level=logging.INFO); log = logging.getLogger("collabtrace")
 Base.metadata.create_all(engine)  # use `alembic revision --autogenerate` for versioned migrations
 app = FastAPI(title="CollabTrace")
 app.add_middleware(CORSMiddleware, allow_origins=[S.FRONTEND_URL], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logging.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    headers = {}
+    origin = request.headers.get("origin")
+    if origin and origin == S.FRONTEND_URL:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"}, headers=headers)
 ser = URLSafeTimedSerializer(S.SECRET_KEY); SESSION_TTL = 7 * 86400
 fernet = Fernet(S.FERNET_KEY.encode()) if S.FERNET_KEY else None
 GH = "https://api.github.com"
@@ -189,9 +200,41 @@ def project(pid: int, u=Depends(me), db: Session = Depends(get_db)):
     p, r = project_for(db, pid, u); repo = db.query(m.Repository).filter_by(project_id=pid).first()
     return dict(**_project_summary(p), role=r,
                 repository=repo and {c: getattr(repo, c) for c in ("id", "owner", "name", "description", "default_branch", "private", "sync_status", "last_synced", "last_error")})
+def _delete_repo_and_children(db: Session, repo: m.Repository):
+    db.query(m.Activity).filter_by(repo_id=repo.id).delete(synchronize_session=False)
+    db.query(m.PRDetail).filter_by(repo_id=repo.id).delete(synchronize_session=False)
+    db.delete(repo)
+
+
 @app.delete("/projects/{pid}")
 def del_project(pid: int, u=Depends(me), db: Session = Depends(get_db)):
-    p, _ = project_for(db, pid, u, leader=True); db.delete(p); db.commit(); return {"ok": True}
+    p, _ = project_for(db, pid, u, leader=True)
+    try:
+        task_ids = [t_id for (t_id,) in db.query(m.Task.id).filter_by(project_id=pid).all()]
+        if task_ids:
+            db.query(m.TaskHistory).filter(m.TaskHistory.task_id.in_(task_ids)).delete(synchronize_session=False)
+        db.query(m.Task).filter_by(project_id=pid).delete(synchronize_session=False)
+
+        repo = db.query(m.Repository).filter_by(project_id=pid).first()
+        if repo:
+            _delete_repo_and_children(db, repo)
+
+        db.query(m.AnomalyReport).filter_by(project_id=pid).delete(synchronize_session=False)
+        db.query(m.Contribution).filter_by(project_id=pid).delete(synchronize_session=False)
+        db.query(m.Notification).filter(
+            (m.Notification.link == f"/projects/{pid}") | m.Notification.link.like(f"/projects/{pid}/%")
+        ).delete(synchronize_session=False)
+
+        db.delete(p)
+        db.commit()
+        return {"ok": True}
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        log.exception("Failed to delete project %s", pid)
+        raise HTTPException(500, f"Failed to delete project: {exc}")
 
 # ---------- repositories + GitHub sync ----------
 class RepoIn(BaseModel): project_id: int; url: str
@@ -277,7 +320,14 @@ def disconnect(rid: int, u=Depends(me), db: Session = Depends(get_db)):
     repo = db.get(m.Repository, rid)
     if not repo: raise HTTPException(404, "Not found")
     project_for(db, repo.project_id, u, leader=True)
-    db.query(m.Activity).filter_by(repo_id=rid).delete(); db.delete(repo); db.commit(); return {"ok": True}
+    try:
+        _delete_repo_and_children(db, repo)
+        db.commit()
+        return {"ok": True}
+    except Exception as exc:
+        db.rollback()
+        log.exception("Failed to disconnect repository %s", rid)
+        raise HTTPException(500, f"Failed to disconnect repository: {exc}")
 
 # ---------- tasks ----------
 class TaskIn(BaseModel): project_id: int; title: str; description: str = ""; assignee_id: int | None = None; priority: str = "Medium"; deadline: dt.datetime | None = None
@@ -292,10 +342,19 @@ def create_task(b: TaskIn, u=Depends(me), db: Session = Depends(get_db)):
         notify(db, b.assignee_id, "task_assigned", f"You were assigned task '{b.title}'", f"/projects/{b.project_id}/tasks")
     db.commit(); return {"id": t.id}
 @app.get("/tasks")
-def tasks(project_id: int, status: str | None = None, assignee_id: int | None = None, u=Depends(me), db: Session = Depends(get_db)):
-    project_for(db, project_id, u); q = db.query(m.Task).filter_by(project_id=project_id)
-    if status: q = q.filter_by(status=status)
-    if assignee_id: q = q.filter_by(assignee_id=assignee_id)
+def tasks(project_id: int | None = None, status: str | None = None, assignee_id: int | None = None, u=Depends(me), db: Session = Depends(get_db)):
+    if project_id is not None:
+        project_for(db, project_id, u)
+        q = db.query(m.Task).filter(m.Task.project_id == project_id)
+    else:
+        q = (
+            db.query(m.Task)
+            .join(m.Project, m.Project.id == m.Task.project_id)
+            .join(m.TeamMember, m.TeamMember.team_id == m.Project.team_id)
+            .filter(m.TeamMember.user_id == u.id)
+        )
+    if status: q = q.filter(m.Task.status == status)
+    if assignee_id: q = q.filter(m.Task.assignee_id == assignee_id)
     return [{c.name: getattr(t, c.name) for c in m.Task.__table__.columns} for t in q.all()]
 @app.put("/tasks/{tid}")
 def update_task(tid: int, b: TaskUp, u=Depends(me), db: Session = Depends(get_db)):
@@ -310,6 +369,20 @@ def update_task(tid: int, b: TaskUp, u=Depends(me), db: Session = Depends(get_db
         if old != v: db.add(m.TaskHistory(task_id=t.id, actor_id=u.id, action=f"{k}_changed", old=str(old), new=str(v))); setattr(t, k, v)
     t.completed_at = dt.datetime.utcnow() if t.status == "Completed" and not t.completed_at else (t.completed_at if t.status == "Completed" else None)
     db.commit(); return {"ok": True}
+@app.delete("/tasks/{tid}")
+def delete_task(tid: int, u=Depends(me), db: Session = Depends(get_db)):
+    t = db.get(m.Task, tid)
+    if not t: raise HTTPException(404, "Not found")
+    project_for(db, t.project_id, u, leader=True)
+    try:
+        db.query(m.TaskHistory).filter_by(task_id=tid).delete(synchronize_session=False)
+        db.delete(t)
+        db.commit()
+        return {"ok": True}
+    except Exception as exc:
+        db.rollback()
+        log.exception("Failed to delete task %s", tid)
+        raise HTTPException(500, f"Failed to delete task: {exc}")
 @app.get("/tasks/{tid}/history")
 def history(tid: int, u=Depends(me), db: Session = Depends(get_db)):
     t = db.get(m.Task, tid)
@@ -443,10 +516,19 @@ def add_contribution(b: ContribIn, u=Depends(me), db: Session = Depends(get_db))
                        description=b.description, hours=b.hours, occurred_on=b.occurred_on or dt.datetime.utcnow())
     db.add(c); db.commit(); return {"id": c.id}
 @app.get("/contributions")
-def get_contributions(project_id: int, u=Depends(me), db: Session = Depends(get_db)):
-    _, r = project_for(db, project_id, u)
-    q = db.query(m.Contribution).filter_by(project_id=project_id)
-    if r == "member": q = q.filter_by(user_id=u.id)  # members see only their own
+def get_contributions(project_id: int | None = None, u=Depends(me), db: Session = Depends(get_db)):
+    if project_id is not None:
+        _, r = project_for(db, project_id, u)
+        q = db.query(m.Contribution).filter_by(project_id=project_id)
+        if r == "member": q = q.filter_by(user_id=u.id)  # members see only their own
+    else:
+        q = (
+            db.query(m.Contribution)
+            .join(m.Project, m.Project.id == m.Contribution.project_id)
+            .join(m.TeamMember, m.TeamMember.team_id == m.Project.team_id)
+            .filter(m.TeamMember.user_id == u.id)
+            .filter((m.TeamMember.role != "member") | (m.Contribution.user_id == u.id))
+        )
     names = {x.id: x.username for x in db.query(m.User)}
     return [{**{c.name: getattr(x, c.name) for c in m.Contribution.__table__.columns}, "member": names.get(x.user_id)} for x in q.order_by(m.Contribution.occurred_on.desc())]
 @app.put("/contributions/{cid}/verify")
