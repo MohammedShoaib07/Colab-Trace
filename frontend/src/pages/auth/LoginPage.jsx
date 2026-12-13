@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
-import { AlertCircle, ShieldCheck, ArrowLeft, Info } from "lucide-react"
+import { AlertCircle, ShieldCheck, ArrowLeft } from "lucide-react"
 import { GithubIcon } from "@/components/common/GithubIcon"
 import { authApi } from "@/services/api/endpoints"
 import { getApiBaseUrl } from "@/services/api/client"
@@ -103,6 +103,21 @@ export function LoginPage() {
               {redirecting ? "Redirecting to GitHub..." : "Continue with GitHub"}
             </Button>
 
+            <div className="space-y-1.5 text-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full"
+                onClick={handleDemoPreview}
+              >
+                Enter app without GitHub
+              </Button>
+              <p className="text-[11px] text-neutral-500">
+                Opens Demonstration Mode with sample data; no account or backend required.
+              </p>
+            </div>
+
             <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-600 space-y-2">
               <div className="flex items-center gap-2 font-medium text-neutral-900">
                 <ShieldCheck className="size-4 text-neutral-700" />
@@ -124,24 +139,6 @@ export function LoginPage() {
                 </p>
               </div>
             )}
-
-            <div className="border-t border-neutral-200 pt-4">
-              <div className="flex items-start gap-2 rounded-lg bg-neutral-50 p-3 text-xs text-neutral-600">
-                <Info className="mt-0.5 size-3.5 shrink-0 text-neutral-500" />
-                <div className="flex-1">
-                  <p>
-                    Want to inspect the interface without a live backend? You can open the clearly labeled sample dataset.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleDemoPreview}
-                    className="mt-1.5 font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-700 cursor-pointer"
-                  >
-                    Open Demonstration Mode
-                  </button>
-                </div>
-              </div>
-            </div>
 
             <div className="flex items-center justify-center gap-4 text-[11px] text-neutral-500">
               <Dialog>

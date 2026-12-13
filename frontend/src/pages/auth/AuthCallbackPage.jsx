@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { AlertCircle } from "lucide-react"
 import { authApi } from "@/services/api/endpoints"
 import { useAuth } from "@/context/AuthContext"
+import { useDemoMode } from "@/context/DemoModeContext"
 import { Logo } from "@/components/common/Logo"
 import { Button } from "@/components/ui/button"
 
@@ -10,6 +11,7 @@ export function AuthCallbackPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { refreshSession } = useAuth()
+  const { enableDemoMode } = useDemoMode()
   const [error, setError] = React.useState("")
 
   React.useEffect(() => {
@@ -52,6 +54,11 @@ export function AuthCallbackPage() {
     }
   }, [searchParams, refreshSession, navigate])
 
+  const handleDemoPreview = () => {
+    enableDemoMode()
+    navigate("/dashboard", { replace: true })
+  }
+
   if (error) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-page px-4">
@@ -59,7 +66,17 @@ export function AuthCallbackPage() {
           <AlertCircle className="mx-auto size-8 text-red-600" />
           <h1 className="mt-3 text-base font-semibold text-neutral-900">Sign-in failed</h1>
           <p className="mt-1.5 text-xs text-neutral-600">{error}</p>
-          <Button className="mt-5" onClick={() => navigate("/login", { replace: true })}>
+          <Button className="mt-5 w-full" onClick={handleDemoPreview}>
+            Enter app in Demonstration Mode
+          </Button>
+          <p className="mt-2 text-[11px] text-neutral-500">
+            Continues with sample data without a GitHub account.
+          </p>
+          <Button
+            variant="outline"
+            className="mt-3 w-full"
+            onClick={() => navigate("/login", { replace: true })}
+          >
             Return to Sign In
           </Button>
         </div>
