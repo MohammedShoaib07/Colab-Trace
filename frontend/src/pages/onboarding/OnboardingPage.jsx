@@ -140,7 +140,7 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] px-4 py-6 sm:py-10">
+    <div className="min-h-dvh bg-page px-4 py-6 sm:py-10">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 flex items-center justify-between sm:mb-8">
           <Logo />

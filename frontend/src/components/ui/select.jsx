@@ -19,7 +19,7 @@ function SelectTrigger({ className, children, ...props }) {
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-1.5 text-base text-neutral-900 transition-colors placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:h-9 sm:text-sm [&>span]:line-clamp-1",
+        "flex h-11 w-full items-center justify-between gap-2 rounded-[14px] border border-neutral-200 bg-surface px-3.5 py-2 text-sm text-neutral-900 transition-colors duration-200 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer [&>span]:line-clamp-1",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function SelectContent({ className, children, position = "popper", ...props }) {
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
-          "relative z-50 max-h-[min(18rem,70dvh)] min-w-[8rem] max-w-[calc(100dvw-1.5rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-neutral-200 bg-white text-neutral-900 shadow-md",
+          "relative z-50 max-h-[min(18rem,70dvh)] min-w-[8rem] max-w-[calc(100dvw-1.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-neutral-200 bg-surface text-neutral-900 shadow-warm",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className

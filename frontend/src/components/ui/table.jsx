@@ -7,7 +7,7 @@ function Table({ className, "aria-label": ariaLabel = "Data table", ...props }) 
       tabIndex={0}
       role="region"
       aria-label={ariaLabel}
-      className="relative w-full max-w-full overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15"
+      className="relative w-full max-w-full overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
     >
       <table
         data-slot="table"
@@ -43,7 +43,7 @@ function TableRow({ className, ...props }) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-neutral-100 transition-colors hover:bg-neutral-50/80 data-[state=selected]:bg-neutral-50",
+        "border-b border-neutral-200 transition-colors hover:bg-neutral-50/80 data-[state=selected]:bg-neutral-100",
         className
       )}
       {...props}

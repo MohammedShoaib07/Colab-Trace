@@ -2,13 +2,13 @@ import { cva } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap",
+  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "border-neutral-900 bg-neutral-900 text-white",
-        secondary: "border-neutral-200 bg-neutral-100 text-neutral-700",
-        outline: "border-neutral-200 bg-white text-neutral-700",
+        default: "border-dark-panel bg-dark-panel text-white",
+        secondary: "border-border bg-surface-muted text-ink-secondary",
+        outline: "border-border bg-surface text-ink-secondary",
         success: "border-emerald-200 bg-emerald-50 text-emerald-700",
         warning: "border-amber-200 bg-amber-50 text-amber-700",
         destructive: "border-red-200 bg-red-50 text-red-700",

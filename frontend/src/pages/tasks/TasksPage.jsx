@@ -442,7 +442,7 @@ export function TasksPage() {
                       key={task.id}
                       type="button"
                       onClick={() => setSelectedTask(task)}
-                      className="w-full rounded-lg border border-neutral-200 bg-white p-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-neutral-300 cursor-pointer"
+                      className="w-full rounded-2xl border border-neutral-200 bg-surface p-4 text-left shadow-warm transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-300 cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <StatusBadge status={task.priority} />

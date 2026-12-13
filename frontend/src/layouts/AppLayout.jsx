@@ -122,7 +122,7 @@ export function AppLayout() {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-neutral-50/70">
+    <div className="flex h-full flex-col bg-surface">
       <div className="flex h-14 items-center justify-between border-b border-neutral-200 px-4">
         <Link to="/dashboard" className="focus:outline-none">
           <Logo size="sm" />
@@ -149,10 +149,10 @@ export function AppLayout() {
               to={item.to}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+                  "flex items-center justify-between rounded-full px-3 py-2.5 text-[13px] font-medium transition-colors duration-200",
                   isActive
-                    ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-neutral-200/80"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                    ? "bg-brand/15 text-brand-deep"
+                    : "text-neutral-600 hover:bg-surface-muted hover:text-neutral-900"
                 )
               }
             >
@@ -175,17 +175,17 @@ export function AppLayout() {
           to="/settings"
           className={({ isActive }) =>
             cn(
-              "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+              "flex items-center gap-2.5 rounded-full px-3 py-2.5 text-[13px] font-medium transition-colors duration-200",
               isActive
-                ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-neutral-200/80"
-                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                ? "bg-brand/15 text-brand-deep"
+                : "text-neutral-600 hover:bg-surface-muted hover:text-neutral-900"
             )
           }
         >
           <Settings className="size-4 shrink-0" />
           <span>Settings</span>
         </NavLink>
-        <div className="flex items-center gap-2.5 rounded-lg bg-white p-2.5 ring-1 ring-neutral-200/80">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-surface-muted p-3">
           <Avatar className="size-8">
             <AvatarImage src={user?.avatar_url} alt={user?.full_name || user?.github_username} />
             <AvatarFallback>{getInitials(user?.full_name || user?.github_username)}</AvatarFallback>
@@ -205,11 +205,11 @@ export function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white text-neutral-900">
+    <div className="flex min-h-dvh flex-col bg-page text-neutral-900">
       <DemoBanner />
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-neutral-200 lg:block">
+        <aside className="hidden w-64 shrink-0 border-r border-neutral-200 bg-surface lg:block">
           <div className="sticky top-0 h-dvh">{sidebarContent}</div>
         </aside>
 
@@ -221,7 +221,7 @@ export function AppLayout() {
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 h-dvh w-72 max-w-[85dvw] border-r border-neutral-200 bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-xl">
+            <aside className="relative z-10 h-dvh w-72 max-w-[85dvw] border-r border-neutral-200 bg-surface pb-[env(safe-area-inset-bottom,0px)] shadow-warm">
               {sidebarContent}
             </aside>
           </div>
@@ -229,7 +229,7 @@ export function AppLayout() {
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
+          <header className="sticky top-0 z-30 border-b border-neutral-200/70 bg-page/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
             <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <Button
@@ -282,13 +282,13 @@ export function AppLayout() {
                   onChange={(e) => setGlobalQuery(e.target.value)}
                   placeholder="Search projects..."
                   aria-label="Search projects"
-                  className="h-8 w-52 rounded-lg border border-neutral-200 bg-neutral-50 pl-8 pr-3 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
+                  className="h-10 w-52 rounded-full border border-neutral-200 bg-surface pl-8 pr-4 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
               </form>
 
               <Link
                 to="/notifications"
-                className="relative inline-flex size-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900"
+                className="relative inline-flex size-10 items-center justify-center rounded-full border border-neutral-200 bg-surface text-neutral-600 transition-colors hover:bg-surface-muted hover:text-neutral-900"
                 aria-label="Notifications"
               >
                 <Bell className="size-4" />
@@ -303,7 +303,7 @@ export function AppLayout() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-neutral-900/15"
+                    className="flex min-h-10 items-center gap-2 rounded-full border border-neutral-200 bg-surface px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-surface-muted cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/40"
                     aria-label="User menu"
                   >
                     <Avatar className="size-6">
@@ -356,14 +356,14 @@ export function AppLayout() {
                     placeholder="Search projects..."
                     aria-label="Search projects"
                     autoFocus
-                    className="h-9 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-8 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
+                    className="h-10 w-full rounded-full border border-neutral-200 bg-surface pl-8 pr-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"
                   />
                 </div>
               </form>
             )}
           </header>
 
-          <main className="flex-1 bg-[#F7F7F7]/60 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+          <main className="min-w-0 flex-1 bg-page px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
             <div className="mx-auto max-w-7xl">
               <Outlet />
             </div>

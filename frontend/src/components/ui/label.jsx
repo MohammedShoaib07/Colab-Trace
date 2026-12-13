@@ -6,7 +6,7 @@ function Label({ className, ...props }) {
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        "text-xs font-medium leading-none text-neutral-700 peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        "text-[11px] font-medium leading-none tracking-[0.14em] text-neutral-500 peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
         className
       )}
       {...props}

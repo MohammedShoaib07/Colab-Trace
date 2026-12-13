@@ -40,7 +40,7 @@ export function ToastProvider({ children }) {
             key={item.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-md transition-all",
+              "pointer-events-auto flex items-start gap-3 rounded-3xl border bg-surface p-4 shadow-warm transition-all duration-200",
               item.variant === "error"
                 ? "border-red-200"
                 : item.variant === "success"

@@ -106,27 +106,13 @@ export function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 
   return (
-    <div className="min-h-dvh bg-white text-neutral-900">
+    <div className="min-h-dvh bg-page text-neutral-900">
       {/* 1. Navigation bar & 2. Logo */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-neutral-200/70 bg-page/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <Link to="/" className="focus:outline-none">
             <Logo />
           </Link>
-          <nav aria-label="Landing navigation" className="hidden items-center gap-6 text-sm text-neutral-600 md:flex">
-            <a href="#features" className="hover:text-neutral-900 transition-colors">
-              Features
-            </a>
-            <a href="#how-it-works" className="hover:text-neutral-900 transition-colors">
-              How It Works
-            </a>
-            <a href="#privacy" className="hover:text-neutral-900 transition-colors">
-              Privacy
-            </a>
-            <a href="#use-cases" className="hover:text-neutral-900 transition-colors">
-              Use Cases
-            </a>
-          </nav>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
               <Link to="/login">Sign In</Link>
@@ -195,98 +181,106 @@ export function LandingPage() {
 
       <main>
         {/* 3. Product introduction, 4. Main headline, 5. Short description, 6 & 7 CTAs */}
-        <section className="border-b border-neutral-200 bg-neutral-50/50 py-12 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto max-w-3xl text-center">
-              <Badge variant="outline" className="mb-4 bg-white px-3 py-1 text-xs text-neutral-600">
-                Team Collaboration & Project Intelligence Platform
-              </Badge>
-              <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-5xl">
-                Understand Teamwork. Detect Patterns. Improve Collaboration.
-              </h1>
-              <p className="mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
-                CollabTrace helps student teams, team leaders, and faculty organize collaborative projects, connect GitHub repositories, manage internal tasks, and review recorded collaboration patterns with transparent, evidence-based insights.
-              </p>
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-                <Button size="lg" className="w-full sm:w-auto" asChild>
-                  <Link to="/login">
-                    Get Started
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="w-full bg-white sm:w-auto" asChild>
-                  <a href="#preview">Explore Platform</a>
-                </Button>
+        <section className="px-3 py-3 sm:px-6 sm:py-6">
+          <div className="hero-frame relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#EE9A48_0%,#E8872F_55%,#B8692A_100%)] p-4 text-white shadow-[0_18px_50px_rgba(115,59,18,0.12)] sm:p-7 lg:p-10">
+            <span aria-hidden="true" className="pointer-events-none absolute -top-5 left-5 select-none whitespace-nowrap font-display text-[clamp(5rem,15vw,14rem)] leading-none tracking-[-0.06em] text-white/[0.12]">
+              COLLABTRACE
+            </span>
+            <p className="absolute right-8 top-7 hidden font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 lg:block">
+              &lt;section&gt;
+            </p>
+            <div className="relative grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+              <div className="min-w-0 py-5 sm:px-3 sm:py-10 lg:py-12">
+                <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80">
+                  &lt;h1&gt;
+                </p>
+                <Badge variant="outline" className="mb-5 max-w-full whitespace-normal border-white/35 bg-white/15 text-left text-[9px] leading-relaxed text-white sm:text-xs">
+                  Team Collaboration & Project Intelligence Platform
+                </Badge>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85">
+                  TEAM COLLABORATION &amp; PROJECT INTELLIGENCE
+                </p>
+                <h1 className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+                  Understand Teamwork. Detect Patterns. Improve Collaboration.
+                </h1>
+                <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
+                  CollabTrace helps student teams, team leaders, and faculty organize collaborative projects, connect GitHub repositories, manage internal tasks, and review recorded collaboration patterns with transparent, evidence-based insights.
+                </p>
+                <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                  <Button size="lg" className="w-full sm:w-auto" asChild>
+                    <Link to="/login">
+                      Get Started
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </Button>
+                  <a
+                    href="#preview"
+                    className="inline-flex min-h-10 items-center text-sm font-medium text-white underline decoration-white/70 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-white"
+                  >
+                    Explore Platform
+                  </a>
+                </div>
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
+                  &lt;/h1&gt;
+                </p>
               </div>
-            </div>
 
-            {/* 8. Product preview section */}
-            <div id="preview" className="mt-10 sm:mt-14">
-              <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
-                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
-                    <span className="size-2.5 shrink-0 rounded-full bg-neutral-300" />
-                    <span className="ml-1 truncate text-xs font-medium text-neutral-500 sm:ml-2">
-                      CollabTrace Workspace — Interface Preview
-                    </span>
+              <aside className="min-w-0 rounded-[28px] bg-surface p-4 text-neutral-900 shadow-[0_12px_36px_rgba(70,34,8,0.12)] sm:p-6">
+                <nav aria-label="Landing navigation" className="flex flex-wrap gap-x-4 gap-y-2 border-b border-neutral-200 pb-4 text-xs font-medium text-neutral-600 sm:gap-x-5">
+                  <a href="#features" className="transition-colors hover:text-brand-deep">Features</a>
+                  <a href="#how-it-works" className="transition-colors hover:text-brand-deep">How It Works</a>
+                  <a href="#privacy" className="transition-colors hover:text-brand-deep">Privacy</a>
+                  <a href="#use-cases" className="transition-colors hover:text-brand-deep">Use Cases</a>
+                </nav>
+                <p className="mt-4 text-sm leading-relaxed text-neutral-600">
+                  A clear view of team progress, project work, and collaboration evidence—built for thoughtful human review.
+                </p>
+                <div id="preview" className="mt-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                    <span>CollabTrace Workspace — Interface Preview</span>
+                    <span>Sample Layout</span>
                   </div>
-                  <span className="text-[11px] text-neutral-400">Sample Layout</span>
-                </div>
-                <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-3">
-                  <Card className="shadow-none">
-                    <CardHeader className="pb-2">
-                      <CardDescription>Project Workspace</CardDescription>
-                      <CardTitle className="text-base">Smart Attendance Telemetry</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-neutral-600">
-                      <div className="flex justify-between">
-                        <span>Repository</span>
-                        <span className="font-medium text-neutral-900">Synced (main)</span>
+                  <div className="rounded-2xl border border-neutral-200 bg-surface-muted p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">Project Workspace</p>
+                        <h2 className="mt-1 text-base font-semibold">Smart Attendance Telemetry</h2>
                       </div>
-                      <div className="flex justify-between">
-                        <span>Task Progress</span>
-                        <span className="font-medium text-neutral-900">14 / 20 Completed</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
-                        <div className="h-full w-2/3 rounded-full bg-neutral-900" />
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="shadow-none">
-                    <CardHeader className="pb-2">
-                      <CardDescription>Task Tracking</CardDescription>
-                      <CardTitle className="text-base">Kanban & Deliverables</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-xs">
-                      <div className="flex items-center justify-between rounded-md border border-neutral-200 px-2.5 py-1.5">
-                        <span className="font-medium text-neutral-800">Gateway retry queue</span>
-                        <Badge variant="info">In Progress</Badge>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md border border-neutral-200 px-2.5 py-1.5">
-                        <span className="font-medium text-neutral-800">Faculty export docs</span>
-                        <Badge variant="warning">Review</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="shadow-none">
-                    <CardHeader className="pb-2">
-                      <CardDescription>Collaboration Review</CardDescription>
-                      <CardTitle className="text-base">Evidence-Based Findings</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-neutral-600">
-                      <p className="leading-relaxed">
-                        Unusual activity patterns are paired with timestamps, historical baselines, and model limitations—never automated judgments.
-                      </p>
+                      <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-emerald-700">Synced</span>
+                    </div>
+                    <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-neutral-600">
+                      <span>Repository · Synced (main)</span>
+                      <span className="font-medium text-neutral-900">14 / 20 Completed</span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+                      <div className="h-full w-2/3 rounded-full bg-brand" />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-600">
+                      <span>Task Progress</span>
+                      <span className="font-medium text-neutral-900">Kanban & Deliverables</span>
+                    </div>
+                    <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">Task Tracking</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Badge variant="info">Gateway retry queue · In Progress</Badge>
+                      <Badge variant="warning">Faculty export docs · Review</Badge>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-orange-200 bg-orange-50/70 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-deep">Collaboration Review</p>
                       <Badge variant="outline">Human Review Required</Badge>
-                    </CardContent>
-                  </Card>
+                    </div>
+                    <h2 className="mt-2 text-sm font-semibold">Evidence-Based Findings</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      Unusual activity patterns are paired with timestamps, historical baselines, and model limitations—never automated judgments.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </aside>
             </div>
+            <p aria-hidden="true" className="absolute bottom-5 right-7 hidden font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 lg:block">
+              &lt;/section&gt;
+            </p>
           </div>
         </section>
 

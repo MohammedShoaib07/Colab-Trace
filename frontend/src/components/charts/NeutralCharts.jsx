@@ -16,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/common/EmptyState"
 import { BarChart3 } from "lucide-react"
 
-const NEUTRAL_PALETTE = ["#171717", "#525252", "#737373", "#A3A3A3", "#D4D4D4"]
+const NEUTRAL_PALETTE = ["#E8872F", "#B45309", "#D9B99B", "#1E0E06"]
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload || !payload.length) return null
@@ -85,15 +85,15 @@ export function NeutralBarChart({ data, xKey = "label", series = [] }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFE6DC" />
         <XAxis
           dataKey={xKey}
-          tick={{ fontSize: 11, fill: "#737373" }}
-          axisLine={{ stroke: "#E5E5E5" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
+          axisLine={{ stroke: "#EFE6DC" }}
           tickLine={false}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: "#737373" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
           axisLine={false}
           tickLine={false}
           allowDecimals={false}
@@ -106,7 +106,7 @@ export function NeutralBarChart({ data, xKey = "label", series = [] }) {
             dataKey={s.key}
             name={s.label}
             fill={NEUTRAL_PALETTE[idx % NEUTRAL_PALETTE.length]}
-            radius={[4, 4, 0, 0]}
+            radius={[8, 8, 0, 0]}
             maxBarSize={36}
           />
         ))}
@@ -119,15 +119,15 @@ export function NeutralLineChart({ data, xKey = "label", series = [] }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFE6DC" />
         <XAxis
           dataKey={xKey}
-          tick={{ fontSize: 11, fill: "#737373" }}
-          axisLine={{ stroke: "#E5E5E5" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
+          axisLine={{ stroke: "#EFE6DC" }}
           tickLine={false}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: "#737373" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
           axisLine={false}
           tickLine={false}
           allowDecimals={false}
@@ -155,15 +155,15 @@ export function NeutralAreaChart({ data, xKey = "label", series = [] }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFE6DC" />
         <XAxis
           dataKey={xKey}
-          tick={{ fontSize: 11, fill: "#737373" }}
-          axisLine={{ stroke: "#E5E5E5" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
+          axisLine={{ stroke: "#EFE6DC" }}
           tickLine={false}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: "#737373" }}
+          tick={{ fontSize: 11, fill: "#8A6A55" }}
           axisLine={false}
           tickLine={false}
           allowDecimals={false}
